@@ -2,6 +2,8 @@ import { useState, useCallback } from "react";
 import { Address, scValToNative } from "@stellar/stellar-sdk";
 import { buildContractCall, submitSorobanTransaction, getSorobanServer } from "../lib/soroban.js";
 
+const MAX_ESCROW_DURATION_SECONDS = 30 * 86400;
+
 /**
  * This is a hook to manage Soroban Escrow contract interactions:
  * create, fund, release, refund, and fetch escrow details.
@@ -49,19 +51,72 @@ export function useEscrowContract(contractId, wallet) {
 
   const createEscrow = useCallback(
     async ({ payee, assetContractId, amount, releaseAfterSeconds }) => {
-      const payerAddr = Address.fromString(publicKey);
-      const payeeAddr = Address.fromString(payee);
-      const assetAddr = Address.fromString(assetContractId);
-      const amountBigInt = BigInt(Math.floor(Number(amount) * 10_000_000));
-      const releaseTimestamp = BigInt(Math.floor(Date.now() / 1000) + releaseAfterSeconds);
+      try {
+        if (!publicKey) {
+          throw new Error("Wallet must be connected to execute escrow contracts.");
+        }
 
-      return executeContractMethod("create", [
-        payerAddr,
-        payeeAddr,
-        assetAddr,
-        amountBigInt,
-        releaseTimestamp,
-      ]);
+        let payerAddr;
+        try {
+          payerAddr = Address.fromString(publicKey);
+        } catch {
+          throw new Error("Invalid payer address.");
+        }
+
+        let payeeAddr;
+        try {
+          payeeAddr = Address.fromString(payee);
+        } catch {
+          throw new Error("Invalid payee address.");
+        }
+
+        if (payerAddr.toString() === payeeAddr.toString()) {
+          throw new Error("Payer and payee addresses must be different.");
+        }
+
+        let assetAddr;
+        try {
+          assetAddr = Address.fromString(assetContractId);
+        } catch {
+          throw new Error("Invalid asset contract ID.");
+        }
+
+        const numericAmount = Number(amount);
+        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+          throw new Error("Escrow amount must be greater than 0.");
+        }
+
+        const amountBigInt = BigInt(Math.floor(numericAmount * 10_000_000));
+        if (amountBigInt <= 0n) {
+          throw new Error("Escrow amount must be greater than 0.");
+        }
+
+        const durationSeconds = Number(releaseAfterSeconds);
+        if (
+          !Number.isFinite(durationSeconds) ||
+          durationSeconds <= 0 ||
+          durationSeconds > MAX_ESCROW_DURATION_SECONDS
+        ) {
+          throw new Error(
+            `Release duration must be between 1 and ${MAX_ESCROW_DURATION_SECONDS} seconds (30 days).`
+          );
+        }
+
+        const releaseTimestamp = BigInt(
+          Math.floor(Date.now() / 1000) + Math.floor(durationSeconds)
+        );
+
+        return await executeContractMethod("create", [
+          payerAddr,
+          payeeAddr,
+          assetAddr,
+          amountBigInt,
+          releaseTimestamp,
+        ]);
+      } catch (err) {
+        setError(err.message || "Failed to create escrow");
+        throw err;
+      }
     },
     [publicKey, executeContractMethod]
   );
