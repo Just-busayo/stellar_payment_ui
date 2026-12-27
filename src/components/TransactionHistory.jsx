@@ -5,6 +5,7 @@ import { getServer } from "../lib/horizon.js";
  * This lists an account's recent payments (incoming and outgoing).
  */
 export function TransactionHistory({ publicKey, limit = 10 }) {
+  const safeLimit = Math.min(200, Math.max(1, Math.floor(Number(limit)) || 10));
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -28,14 +29,14 @@ export function TransactionHistory({ publicKey, limit = 10 }) {
       .payments()
       .forAccount(publicKey)
       .order("desc")
-      .limit(limit)
+      .limit(safeLimit)
       .call()
       .then((page) => {
         if (!cancelled) {
           setPayments(page.records);
           if (page.records.length > 0) {
             setCursor(page.records[page.records.length - 1].paging_token);
-            setHasMore(page.records.length >= limit);
+            setHasMore(page.records.length >= safeLimit);
           } else {
             setHasMore(false);
           }
@@ -51,7 +52,7 @@ export function TransactionHistory({ publicKey, limit = 10 }) {
     return () => {
       cancelled = true;
     };
-  }, [publicKey, limit]);
+  }, [publicKey, safeLimit]);
 
   async function handleLoadMore() {
     if (!cursor || loadingMore) return;
@@ -62,14 +63,14 @@ export function TransactionHistory({ publicKey, limit = 10 }) {
         .payments()
         .forAccount(publicKey)
         .order("desc")
-        .limit(limit)
+        .limit(safeLimit)
         .cursor(cursor)
         .call();
 
       if (page.records.length > 0) {
         setPayments((prev) => [...prev, ...page.records]);
         setCursor(page.records[page.records.length - 1].paging_token);
-        setHasMore(page.records.length >= limit);
+        setHasMore(page.records.length >= safeLimit);
       } else {
         setHasMore(false);
       }
