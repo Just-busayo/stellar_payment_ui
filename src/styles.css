@@ -807,3 +807,117 @@
   padding: 8px 12px;
 }
 
+/* --------------------------------------------------------------------------
+   Mobile & Small-Screen Responsiveness (<= 480px, verified at 375px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .stellar-ui-balance,
+  .stellar-ui-balance-main,
+  .stellar-ui-error-boundary-actions {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .stellar-ui-balance-amount {
+    font-size: 26px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .stellar-ui-other-balance-item {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .stellar-ui-receive,
+  .stellar-ui-qr-frame,
+  .stellar-ui-receive-address {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .stellar-ui-btn,
+  .stellar-ui-copy-btn {
+    max-width: 100%;
+    white-space: normal;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+  }
+
+  .stellar-ui-copy-btn {
+    width: 100%;
+  }
+
+  .stellar-ui-form-group label,
+  .stellar-ui-label-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .stellar-ui-quick-amounts {
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .stellar-ui-chip {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .stellar-ui-input-wrap,
+  .stellar-ui-status,
+  .stellar-ui-status-text {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .stellar-ui-fee-notice {
+    flex-wrap: wrap;
+  }
+
+  .stellar-ui-history-item {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 10px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .stellar-ui-history-left {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .stellar-ui-history-meta {
+    min-width: 0;
+  }
+
+  .stellar-ui-history-type,
+  .stellar-ui-history-date {
+    overflow-wrap: anywhere;
+  }
+
+  .stellar-ui-history-right {
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+    align-items: flex-end;
+  }
+
+  .stellar-ui-history-amount {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: right;
+  }
+
+  .stellar-ui-skeleton-row {
+    flex-wrap: wrap;
+    box-sizing: border-box;
+  }
+}
+
